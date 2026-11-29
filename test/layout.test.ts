@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { SessionStatus, SessionSummary } from '../src/core/types.js'
 import { agoShort } from '../web/src/format.js'
 import { conversationScroller, groupSessions, nearEnd, sessionOrder, stepSelection } from '../web/src/layout.js'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
 
 const session = (id: string, status: SessionStatus): SessionSummary => ({ id, projectId: 'p', title: id, status, now: '', lastAt: '2026-01-01T00:00:00Z', sizeBytes: 0 })
 
@@ -77,5 +82,31 @@ describe('what scrolls', () => {
     expect(nearEnd({ scrollHeight: 2000, scrollTop: 1300, clientHeight: 600 }, 160)).toBe(true)
     expect(nearEnd({ scrollHeight: 2000, scrollTop: 900, clientHeight: 600 }, 160)).toBe(false)
     expect(nearEnd({ scrollHeight: 500, scrollTop: 0, clientHeight: 600 }, 160)).toBe(true)
+  })
+})
+
+describe('the stylesheet', () => {
+  const css = readFileSync(path.join(here, '../web/src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  /** Every innermost `selector { declarations }` block, also those inside @media and @container. */
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }))
+  const rule = (selector: string) => rules.find((r) => r.selector === selector)?.body ?? ''
+
+  it('positions every pane that scrolls, so words for screen readers stay inside it', () => {
+    // `.sr` is taken out of the flow. In a pane that is not positioned it is placed against the page,
+    // far below the window, and the page itself becomes scrollable: the panes then slide out of view.
+    const scrolling = rules.filter((r) => /overflow(-y)?:\s*auto/.test(r.body))
+    expect(scrolling.length).toBeGreaterThan(3)
+    for (const r of scrolling) expect(r.body, `${r.selector} scrolls, so it needs position: relative`).toMatch(/position:\s*(relative|absolute|fixed|sticky)/)
+  })
+
+  it('keeps the frame one window high and impossible to scroll', () => {
+    expect(rule('.app')).toMatch(/height:\s*100dvh/)
+    expect(rule('.app')).toMatch(/overflow:\s*clip/)
+    expect(rule('body')).toMatch(/overflow:\s*hidden/)
+  })
+
+  it('hides screen-reader words without giving them a size', () => {
+    expect(rule('.sr')).toMatch(/position:\s*absolute/)
+    expect(rule('.sr')).toMatch(/width:\s*1px/)
   })
 })
