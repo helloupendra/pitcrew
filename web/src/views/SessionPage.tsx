@@ -2,9 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { SessionDetail, SessionSummary, Step, TalkInfo } from '../../../src/core/types'
 import { ApiError, get, serialLoader, useChanges } from '../api'
 import { ago, clock, dayLabel, plural, tilde } from '../format'
+import { conversationScroller, nearEnd } from '../layout'
 import { isMessage, MessageStep, StepRow } from '../parts/StepRow'
 import { AskCard, SessionTalk } from '../parts/talk'
-import { Changes, Plan, PlanProgress, Status, useNow } from '../parts/ui'
+import { Changes, Icon, Plan, PlanProgress, Status, useNow } from '../parts/ui'
 
 const REFRESH_MS = 10_000
 /** Within this distance of the bottom, new steps keep the page scrolled to the latest. */
@@ -13,10 +14,10 @@ const FOLLOW_PX = 160
 const STARTING_TRIES = 30
 
 /**
- * One session in the Paddock panes: its title in the centre's head, the conversation in the centre,
- * the permission card and the message box under it, and the context (right now, plan, files, cost,
- * commands, where it lives) on the right. Renders four grid children of `.work`, so the panes line up
- * with the session list.
+ * One session: its title, the conversation, the permission card and the message box under it, and
+ * beside them the context (right now, plan, files, cost, commands, where it lives). The four parts
+ * are grid children of `.sess`, so one piece of markup serves three layouts: context beside the
+ * conversation, context as a strip above it, and everything in one column on a phone.
  */
 export function SessionPane({ id, onError }: { id: string; onError: (e: unknown) => void }) {
   const [detail, setDetail] = useState<SessionDetail>()
@@ -34,19 +35,21 @@ export function SessionPane({ id, onError }: { id: string; onError: (e: unknown)
   const now = useNow()
 
   stepsRef.current = steps
-  /** The timeline scrolls in its own pane on wide screens, and with the page on a phone. */
-  const scroller = (): HTMLElement => {
-    const el = tl.current
-    return el && getComputedStyle(el).overflowY === 'auto' ? el : document.documentElement
-  }
+  /**
+   * The timeline scrolls in its own pane on wide screens, and with the page on a phone (the
+   * stylesheet decides which). Nothing scrolls until the pane is there.
+   */
+  const scroller = (): HTMLElement | undefined =>
+    conversationScroller<HTMLElement>(tl.current, (el) => getComputedStyle(el).overflowY === 'auto', document.documentElement)
   const nearBottom = () => {
     const el = scroller()
-    const top = el === document.documentElement ? window.scrollY : el.scrollTop
-    const height = el === document.documentElement ? window.innerHeight : el.clientHeight
-    return el.scrollHeight - (top + height) < FOLLOW_PX
+    if (!el) return true
+    const page = el === document.documentElement
+    return nearEnd({ scrollHeight: el.scrollHeight, scrollTop: page ? window.scrollY : el.scrollTop, clientHeight: page ? window.innerHeight : el.clientHeight }, FOLLOW_PX)
   }
   const toEnd = () => {
     const el = scroller()
+    if (!el) return
     if (el === document.documentElement) window.scrollTo({ top: el.scrollHeight })
     else el.scrollTop = el.scrollHeight
   }
@@ -110,8 +113,9 @@ export function SessionPane({ id, onError }: { id: string; onError: (e: unknown)
   const loadEarlier = async () => {
     const first = steps[0]
     if (!first) return
-    setLoadingEarlier(true)
     const el = scroller()
+    if (!el) return
+    setLoadingEarlier(true)
     const before = el.scrollHeight
     try {
       const r = await get<{ steps: Step[]; hasEarlier: boolean }>(`/api/sessions/${id}/earlier?before=${first.n}`)
@@ -147,28 +151,32 @@ export function SessionPane({ id, onError }: { id: string; onError: (e: unknown)
     requestAnimationFrame(() => document.getElementById(`step-${last.n}`)?.scrollIntoView({ block: 'center' }))
   }
 
+  const back = (
+    <a className="back" href="#/">
+      <Icon name="back" />
+      <span>Sessions</span>
+    </a>
+  )
   if (!detail) {
     return (
-      <header className="sh">
-        <div className="col">
-          <a className="back" href="#/">
-            ← Sessions
-          </a>
-          <p className="muted">{starting ? 'Starting the session…' : 'Loading…'}</p>
-        </div>
-      </header>
+      <div className="sess is-loading">
+        <header className="sh">
+          <div className="col">
+            {back}
+            <p className="muted">{starting ? 'Starting the session…' : 'Loading…'}</p>
+          </div>
+        </header>
+      </div>
     )
   }
   const { summary: s, project } = detail
   const asking = new Set((detail.asks ?? []).map((a) => a.toolUseId).filter(Boolean))
 
   return (
-    <>
+    <div className="sess">
       <header className="sh">
         <div className="col">
-          <a className="back" href="#/">
-            ← Sessions
-          </a>
+          {back}
           <SessionHead detail={detail} />
         </div>
       </header>
@@ -216,7 +224,7 @@ export function SessionPane({ id, onError }: { id: string; onError: (e: unknown)
           />
         </div>
       </footer>
-    </>
+    </div>
   )
 }
 
@@ -226,18 +234,13 @@ export function SessionHead({ detail }: { detail: SessionDetail }) {
   return (
     <>
       <h1>{s.title}</h1>
-      <p>
+      <p className="sh-m">
         <a className="plink" href={`#/p/${encodeURIComponent(project.id)}`} title={tilde(project.path)}>
           {project.name}
         </a>
-        {s.branch ? (
-          <>
-            {' · '}
-            <code>{s.branch}</code>
-          </>
-        ) : null}
-        {s.model ? ` · ${s.model}` : ''}
-        {s.startedAt ? ` · started ${clock(s.startedAt)}` : ''}
+        {s.branch ? <code>{s.branch}</code> : null}
+        {s.model ? <span>{s.model}</span> : null}
+        {s.startedAt ? <span>started {clock(s.startedAt)}</span> : null}
       </p>
     </>
   )
@@ -308,7 +311,7 @@ export function SessionContext({
   const where = whereItLives(detail.talk, status)
   return (
     <>
-      <section className="cs now" aria-live="polite">
+      <section className={`cs now now-${s.status}`} aria-live="polite">
         <h2>Right now</h2>
         <div className="now-g">
           <Status status={s.status} />
@@ -344,7 +347,7 @@ export function SessionContext({
             {files.map((f) => (
               <li key={f.path}>
                 <button type="button" onClick={() => onFile(f.path)} title={`${f.path}: show the change`}>
-                  <span className="fn">{shortFile(f.path, projectPath)}</span>
+                  <FileName path={shortFile(f.path, projectPath)} />
                   {f.created && <span className="tag">new</span>}
                   <Changes added={f.added} removed={f.removed} />
                 </button>
@@ -354,7 +357,7 @@ export function SessionContext({
         )}
       </section>
       {s.costUSD !== undefined || s.tokens ? (
-        <section className="cs">
+        <section className="cs cs-row">
           <h2>Cost</h2>
           <p className="fact" title="Claude Code's own estimate at API prices. On a subscription you do not pay this per session.">
             {s.costUSD !== undefined ? usd(s.costUSD) : 'not known'}
@@ -362,14 +365,14 @@ export function SessionContext({
           </p>
         </section>
       ) : null}
-      <section className="cs">
+      <section className="cs cs-row">
         <h2>Commands</h2>
         <p className="fact">
           {plural(commands.total, 'command')}
           {commands.failed ? <span className="minus"> · {commands.failed} failed</span> : null}
         </p>
       </section>
-      <section className="cs">
+      <section className="cs cs-row">
         <h2>Where it lives</h2>
         <p className="fact">{where.place}</p>
         {where.note ? <p className="hint">{where.note}</p> : null}
@@ -403,6 +406,20 @@ function compact(n: number): string {
   return String(n)
 }
 
+
+/** Keeps "/" and "~" in place inside the folder, which is laid out right to left so it is cut at its start. */
+const LTR = '\u200e'
+
+/** A path on one line: the folder gives way first, the file's own name always shows. */
+function FileName({ path }: { path: string }) {
+  const cut = path.lastIndexOf('/') + 1
+  return (
+    <span className="fn">
+      {cut ? <span className="fn-d">{LTR + path.slice(0, cut) + LTR}</span> : null}
+      <span className="fn-b">{path.slice(cut)}</span>
+    </span>
+  )
+}
 
 function shortFile(path: string, root: string): string {
   return path.startsWith(root + '/') ? path.slice(root.length + 1) : tilde(path)
