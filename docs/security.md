@@ -5,7 +5,7 @@ Pitcrew shows your prompts and your code, and with Talk it can run Claude Code o
 ## Who can reach it
 
 - It listens on `127.0.0.1` only. Other machines on your network cannot connect.
-- Every API call needs the key from the link printed in your terminal (a new random key each start). The key is in the link's `#` part, so it is never sent in a request line or a Referer.
+- Every API call needs the key from the link printed in your terminal (a new random key each start, unless `--key-file` keeps one: then guard that file like a password; it is written readable by you only). The key is in the link's `#` part, so it is never sent in a request line or a Referer.
 - It answers only to the host names `127.0.0.1`, `localhost` and `[::1]` on its own port, which stops DNS-rebinding pages from talking to it.
 - The page sends a strict Content Security Policy, loads nothing from the internet, and cannot be framed.
 

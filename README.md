@@ -67,12 +67,12 @@ It listens on `127.0.0.1` only, every call needs the key from your terminal, any
 ## Options
 
 ```
-pitcrew [--demo] [--port 4747] [--dir <sessions folder>] [--read-only] [--claude <path>] [--no-open]
+pitcrew [--demo] [--port 4747] [--dir <sessions folder>] [--read-only] [--claude <path>] [--key-file <path>] [--no-open]
 pitcrew crew install [--project <dir>] [--force]
 pitcrew crew list
 ```
 
-`--dir` defaults to `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects` when that is set. How the reading, the statuses and the talking work: [docs/how-it-works.md](docs/how-it-works.md).
+`--dir` defaults to `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects` when that is set. `--key-file` keeps the link's key in a file (made on first use, readable by you only), so a Pitcrew that starts at login keeps the same link and a bookmark keeps working. How the reading, the statuses and the talking work: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## What comes next
 

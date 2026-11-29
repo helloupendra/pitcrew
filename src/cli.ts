@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
 import { accessSync, constants, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
+import { keyFromFile, newKey } from './core/key.js'
 import { installCrew, loadCrew } from './crew/crew.js'
 import { startDemo, type Demo } from './demo/demo.js'
 import { startServer } from './server.js'
@@ -29,6 +29,8 @@ Options
                   or $CLAUDE_CONFIG_DIR/projects)
   --read-only     watch only: no messages, Allow/Deny or Stop from the page
   --claude <path> the Claude Code command to run (default: claude on PATH)
+  --key-file <path>  keep the link's key in this file, so the link stays the
+                  same after a restart (made on first use, readable by you only)
   --no-open       do not open the browser
   -v, --version   print the version
   -h, --help      show this help
@@ -45,6 +47,7 @@ interface Args {
   open: boolean
   readOnly: boolean
   claude?: string
+  keyFile?: string
 }
 
 function parseArgs(argv: string[]): Args {
@@ -60,6 +63,7 @@ function parseArgs(argv: string[]): Args {
     else if (a === '--no-open') args.open = false
     else if (a === '--read-only') args.readOnly = true
     else if (a === '--claude') args.claude = value()
+    else if (a === '--key-file') args.keyFile = path.resolve(value())
     else if (a === '--port') {
       const port = Number(value())
       if (!Number.isInteger(port) || port < 1 || port > 65535) fail('--port must be a number from 1 to 65535')
@@ -141,7 +145,12 @@ async function main(): Promise<void> {
 
   // Talk needs Claude Code itself; the demo's projects are made up, so it stays read-only.
   const claude = args.readOnly || demo ? undefined : (args.claude ?? findOnPath('claude'))
-  const token = randomBytes(24).toString('base64url')
+  let token: string
+  try {
+    token = args.keyFile ? keyFromFile(args.keyFile) : newKey()
+  } catch (err) {
+    fail(err instanceof Error ? err.message : String(err))
+  }
   const server = await startServer({
     source: new ClaudeCodeSource(root),
     port: args.port,
