@@ -160,7 +160,7 @@ export function SessionPane({ id, onError }: { id: string; onError: (e: unknown)
   )
   if (!detail) {
     return (
-      <div className="sess is-loading">
+      <div className="sess">
         <header className="sh">
           <div className="col">
             {back}

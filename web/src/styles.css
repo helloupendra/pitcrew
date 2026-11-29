@@ -1536,8 +1536,8 @@ input[type='checkbox'] {
   overflow-y: auto;
   padding: 2px 32px 24px;
   outline-offset: -3px;
-  /* steps fade out above the message box instead of being cut; at the end only padding is there */
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+  /* steps fade at both edges instead of being cut; at the very top and the very end only padding is there */
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 20px), transparent);
 }
 .foot {
   grid-area: foot;
@@ -1625,6 +1625,9 @@ input[type='checkbox'] {
 .tlc {
   display: flex;
   flex-direction: column;
+}
+.tlc > :first-child {
+  margin-top: 18px;
 }
 .m {
   min-width: 0;
