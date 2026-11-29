@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import type { Ask, TalkInfo } from '../../../src/core/types'
 import { post } from '../api'
 import { Diff } from './StepRow'
-import { Glyph } from './ui'
+import { Glyph, Icon } from './ui'
 
 /** A question from the agent: it wants to do something and waits for your answer. */
 export function AskCard({ ask, onDone }: { ask: Ask; onDone: () => void }) {
@@ -22,6 +22,7 @@ export function AskCard({ ask, onDone }: { ask: Ask; onDone: () => void }) {
         <p className="ask-h">
           <Glyph status="waiting" />
           Wants your OK
+          <span>Nothing runs until you answer.</span>
         </p>
         <p className="ask-t">{ask.title}</p>
         {ask.command && <pre className="code">$ {ask.command}</pre>}
@@ -106,7 +107,14 @@ export function Composer({ placeholder, disabled, note, sendLabel = 'Send', busy
 /** The message box under a session's timeline, with Stop when Pitcrew is running it. */
 export function SessionTalk({ id, talk, onSent }: { id: string; talk?: TalkInfo; onSent: () => void }) {
   const [stopping, setStopping] = useState(false)
-  if (!talk?.enabled) return <p className="talk-off">{talk?.why ?? 'Talk is off.'}</p>
+  if (!talk?.enabled) {
+    return (
+      <p className="talk-off">
+        <Icon name="watch" />
+        <span>{talk?.why ?? 'Talk is off.'}</span>
+      </p>
+    )
+  }
 
   const running = talk.here && (talk.state === 'working' || talk.state === 'starting')
   const stop = async () => {
