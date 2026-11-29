@@ -234,7 +234,7 @@ export function SessionHead({ detail }: { detail: SessionDetail }) {
   const { summary: s, project } = detail
   return (
     <>
-      <h1>{s.title}</h1>
+      <h1 title={s.title}>{s.title}</h1>
       <p className="sh-m">
         <a className="plink" href={`#/p/${encodeURIComponent(project.id)}`} title={tilde(project.path)}>
           {project.name}

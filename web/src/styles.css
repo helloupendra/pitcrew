@@ -28,8 +28,9 @@
   --wait: #8f5300;
   --wait-dot: #e8a013;
   --wait-halo: rgba(232, 160, 19, 0.24);
-  --wait-soft: rgba(232, 160, 19, 0.1);
-  --wait-soft-2: rgba(232, 160, 19, 0.16);
+  --wait-soft: rgba(240, 168, 0, 0.13);
+  --wait-soft-2: rgba(240, 168, 0, 0.2);
+  --wait-wash: rgba(240, 168, 0, 0.065);
   --wait-line: rgba(204, 136, 0, 0.5);
   --go: #1a9160;
   --go-soft: rgba(26, 145, 96, 0.16);
@@ -74,6 +75,7 @@
     --wait-halo: rgba(240, 178, 74, 0.24);
     --wait-soft: rgba(240, 178, 74, 0.09);
     --wait-soft-2: rgba(240, 178, 74, 0.15);
+    --wait-wash: rgba(240, 178, 74, 0.055);
     --wait-line: rgba(240, 178, 74, 0.42);
     --go: #4cc38a;
     --go-soft: rgba(76, 195, 138, 0.18);
@@ -110,6 +112,7 @@
   --wait-halo: rgba(240, 178, 74, 0.24);
   --wait-soft: rgba(240, 178, 74, 0.09);
   --wait-soft-2: rgba(240, 178, 74, 0.15);
+  --wait-wash: rgba(240, 178, 74, 0.055);
   --wait-line: rgba(240, 178, 74, 0.42);
   --go: #4cc38a;
   --go-soft: rgba(76, 195, 138, 0.18);
@@ -990,7 +993,7 @@ input[type='checkbox'] {
 }
 .counts .w {
   border-color: var(--wait-line);
-  background: var(--wait-soft);
+  background: var(--wait-wash);
 }
 .counts .w dt,
 .counts .w dd {
@@ -1035,10 +1038,10 @@ input[type='checkbox'] {
   background: var(--hover);
 }
 .lr-waiting {
-  background: var(--wait-soft);
+  background: var(--wait-wash);
 }
 .lr-waiting:hover {
-  background: var(--wait-soft-2);
+  background: var(--wait-soft);
 }
 .lr-st {
   display: flex;
@@ -1051,7 +1054,10 @@ input[type='checkbox'] {
   color: var(--ink-3);
 }
 .nm {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-size: 13.5px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -1235,7 +1241,9 @@ input[type='checkbox'] {
 }
 .box-waiting {
   border-color: var(--wait-line);
-  background: var(--wait-soft);
+  background:
+    linear-gradient(var(--wait-wash), var(--wait-wash)),
+    var(--sheet);
 }
 .box-waiting:hover {
   border-color: var(--wait-dot);
@@ -1274,6 +1282,10 @@ input[type='checkbox'] {
   height: 11px;
 }
 .box-t {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.38;
@@ -1567,6 +1579,11 @@ input[type='checkbox'] {
 
 /* its head */
 .sh h1 {
+  /* some sessions are named by their whole first prompt: two lines, the rest on hover */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-size: 16.5px;
   font-weight: 660;
   line-height: 1.35;
@@ -1973,7 +1990,7 @@ button.st[aria-expanded='true'] .st-t {
   border: 1px solid var(--wait-line);
   border-radius: 12px;
   background:
-    linear-gradient(var(--wait-soft), var(--wait-soft)),
+    linear-gradient(var(--wait-wash), var(--wait-wash)),
     var(--sheet);
   box-shadow: var(--shadow-2);
 }
@@ -2098,7 +2115,7 @@ button.st[aria-expanded='true'] .st-t {
 .now-waiting {
   border-color: var(--wait-line);
   background:
-    linear-gradient(var(--wait-soft), var(--wait-soft)),
+    linear-gradient(var(--wait-wash), var(--wait-wash)),
     var(--sheet);
 }
 .now-g {
@@ -2116,6 +2133,10 @@ button.st[aria-expanded='true'] .st-t {
   color: var(--ink-3);
 }
 .now-t {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
   flex: 1 0 100%;
   order: 2;
   min-width: 0;
@@ -2398,7 +2419,9 @@ button.st[aria-expanded='true'] .st-t {
 }
 .pal li span:first-child {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .pal li span:last-child {
   flex: none;
@@ -2660,7 +2683,7 @@ button.st[aria-expanded='true'] .st-t {
     grid-row: 1 / 3;
   }
   .sh h1 {
-    overflow: hidden;
+    display: block;
     font-size: 15px;
     white-space: nowrap;
     text-overflow: ellipsis;
