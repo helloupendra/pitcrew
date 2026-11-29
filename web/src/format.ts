@@ -15,6 +15,21 @@ export function ago(iso: string | undefined, now: number): string {
   return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 }
 
+/** The same age in a few characters, for a narrow list: "now", "40s", "2m", "3h", "2d", then the date. */
+export function agoShort(iso: string | undefined, now: number): string {
+  if (!iso) return ''
+  const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000))
+  if (s < 10) return 'now'
+  if (s < 60) return `${s}s`
+  const m = Math.round(s / 60)
+  if (m < 60) return `${m}m`
+  const h = Math.round(m / 60)
+  if (h < 24) return `${h}h`
+  const d = Math.round(h / 24)
+  if (d < 7) return `${d}d`
+  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}
+
 /** Clock time for a step; the date is added when it is not today. */
 export function clock(iso: string): string {
   const { date, hm, sec } = clockParts(iso)
