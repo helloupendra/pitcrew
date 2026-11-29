@@ -3,6 +3,7 @@ import type { SessionDetail, SessionSummary, Step, TalkInfo } from '../../../src
 import { ApiError, get, serialLoader, useChanges } from '../api'
 import { ago, clock, dayLabel, plural, tilde } from '../format'
 import { conversationScroller, nearEnd } from '../layout'
+import { plain } from '../prose'
 import { isMessage, MessageStep, StepRow } from '../parts/StepRow'
 import { AskCard, SessionTalk } from '../parts/talk'
 import { Changes, Icon, Plan, PlanProgress, Status, useNow } from '../parts/ui'
@@ -321,7 +322,7 @@ export function SessionContext({
               <PlanProgress items={s.plan} />
             </span>
           ) : null}
-          <p className="now-t">{s.now}</p>
+          <p className="now-t">{plain(s.now)}</p>
           {toggle}
         </div>
       </section>

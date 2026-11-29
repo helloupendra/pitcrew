@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { Overview, SessionSummary } from '../../../src/core/types'
 import { ago, agoShort, STATUS_WORD } from '../format'
 import { stepSelection, type SessionGroup } from '../layout'
+import { plain } from '../prose'
 import { Glyph, useNow } from './ui'
 
 interface Props {
@@ -84,7 +85,7 @@ function Item({ s, project, now, current }: { s: SessionSummary; project: string
         <span className="it-s">
           {project ? <b>{project}</b> : null}
           {project ? ' · ' : ''}
-          {s.now}
+          {plain(s.now)}
         </span>
         <span className="sr">{STATUS_WORD[s.status]}</span>
       </a>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Overview } from '../../../src/core/types'
 import { get, useChanges } from '../api'
+import { plain } from '../prose'
 
 const KEY = 'pitcrew.alerts'
 const EVERY_MS = 15_000
@@ -40,7 +41,7 @@ export function useWaitingAlerts(): { state: AlertState; toggle: () => void } {
       for (const s of o.live) {
         const before = seen.current.get(s.id)
         if (!first && s.status === 'waiting' && before !== 'waiting') {
-          const n = new Notification(`${names.get(s.projectId) ?? 'An agent'} is waiting for you`, { body: `${s.title}\n${s.now}`, tag: s.id })
+          const n = new Notification(`${names.get(s.projectId) ?? 'An agent'} is waiting for you`, { body: `${s.title}\n${plain(s.now)}`, tag: s.id })
           n.onclick = () => {
             window.focus()
             location.hash = `#/s/${s.id}`

@@ -94,7 +94,7 @@ describe('the stylesheet', () => {
   it('positions every pane that scrolls, so words for screen readers stay inside it', () => {
     // `.sr` is taken out of the flow. In a pane that is not positioned it is placed against the page,
     // far below the window, and the page itself becomes scrollable: the panes then slide out of view.
-    const scrolling = rules.filter((r) => /overflow(-y)?:\s*auto/.test(r.body))
+    const scrolling = rules.filter((r) => /overflow(-[xy])?:\s*auto/.test(r.body))
     expect(scrolling.length).toBeGreaterThan(3)
     for (const r of scrolling) expect(r.body, `${r.selector} scrolls, so it needs position: relative`).toMatch(/position:\s*(relative|absolute|fixed|sticky)/)
   })

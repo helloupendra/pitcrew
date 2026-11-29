@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import type { DiffLine, Step } from '../../../src/core/types'
 import { withKey } from '../api'
 import { clockParts } from '../format'
+import { Prose } from './Prose'
 import { Changes, Glyph, Plan } from './ui'
 
 interface Props {
@@ -15,19 +16,23 @@ interface Props {
 
 export const isMessage = (s: Step): boolean => s.kind === 'you' || s.kind === 'agent'
 
-/** A message from you or the agent, shown in full. */
-export function MessageStep({ sessionId, step }: { sessionId: string; step: Step }) {
+/**
+ * A message from you or the agent, shown in full. Yours is kept exactly as you typed it; the
+ * agent's Markdown is drawn. A finished message never changes, so it is not drawn again.
+ */
+export const MessageStep = memo(function MessageStep({ sessionId, step }: { sessionId: string; step: Step }) {
+  const text = step.text ?? step.title
   return (
     <article className={`m m-${step.kind}`} id={`step-${step.n}`}>
       <p className="m-h">
         <b>{step.kind === 'you' ? 'You' : 'Agent'}</b>
         <When at={step.at} />
       </p>
-      <p className="m-t">{step.text ?? step.title}</p>
+      {step.kind === 'you' ? <p className="m-t">{text}</p> : <Prose text={text} />}
       {step.images ? <Pictures sessionId={sessionId} step={step} /> : null}
     </article>
   )
-}
+})
 
 /** A tool step: one line that opens to show the detail. Lives in an <ol className="run">. */
 export function StepRow({ sessionId, step, open, onToggle, asking }: Props) {
@@ -93,7 +98,7 @@ function Detail({ step }: { step: Step }) {
   return (
     <div className="dt">
       {step.plan && <Plan items={step.plan} />}
-      {step.kind === 'note' || step.kind === 'ask' || step.kind === 'helper' ? step.text && <p className="text">{step.text}</p> : null}
+      {step.kind === 'note' || step.kind === 'ask' || step.kind === 'helper' ? step.text && <Prose text={step.text} /> : null}
       {step.command && <pre className="code">$ {step.command}</pre>}
       {step.diff && <Diff lines={step.diff} />}
       {step.output && <pre className={`code${step.failed ? ' is-failed' : ''}`}>{step.output}</pre>}

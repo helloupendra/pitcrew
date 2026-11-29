@@ -3,6 +3,7 @@ import type { Project, SessionSummary } from '../../../src/core/types'
 import { get, post, serialLoader, useChanges } from '../api'
 import { ago, plural, tilde } from '../format'
 import { Composer } from '../parts/talk'
+import { plain } from '../prose'
 import { runAgent } from './CrewPage'
 import { Activity, Changes, Icon, Loading, PlanProgress, Status, useNow } from '../parts/ui'
 
@@ -114,7 +115,7 @@ export function ProjectPage({ id, onError }: { id: string; onError: (e: unknown)
                 </span>
                 <span className="lr-m">
                   <span className="nm">{s.title}</span>
-                  <span className="sub">{s.now}</span>
+                  <span className="sub">{plain(s.now)}</span>
                 </span>
                 <span className="lr-p">{s.plan?.length ? <PlanProgress items={s.plan} /> : null}</span>
                 <span className="lr-c">

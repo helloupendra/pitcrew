@@ -1,6 +1,7 @@
 import type { SessionSummary } from '../../../src/core/types'
 import { ago } from '../format'
 import { useOverview } from '../overview'
+import { plain } from '../prose'
 import { Loading, PlanProgress, Status, useNow } from '../parts/ui'
 
 /** The pit lane: every agent that is out right now, each in its own box. */
@@ -45,7 +46,7 @@ function PitBox({ s, box, project, now }: { s: SessionSummary; box: number; proj
       <a className="box-t" href={`#/s/${s.id}`}>
         {s.title}
       </a>
-      <span className="box-s">{s.now}</span>
+      <span className="box-s">{plain(s.now)}</span>
       <span className="box-f">
         {s.plan?.length ? <PlanProgress items={s.plan} /> : <span />}
         <span>{ago(s.lastAt, now)}</span>

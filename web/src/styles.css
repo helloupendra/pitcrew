@@ -167,12 +167,15 @@ body {
 h1,
 h2,
 h3,
+h4,
+h5,
 p,
 ul,
 ol,
 dl,
 dd,
-pre {
+pre,
+blockquote {
   margin: 0;
   padding: 0;
 }
@@ -1631,6 +1634,120 @@ input[type='checkbox'] {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+/* the agent's Markdown, drawn */
+.prose {
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.prose > * + * {
+  margin-top: 10px;
+}
+.prose p,
+.prose blockquote,
+.pl li {
+  white-space: pre-wrap;
+}
+.ph {
+  font-weight: 660;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.prose > .ph {
+  margin-top: 18px;
+}
+.prose > .ph:first-child {
+  margin-top: 0;
+}
+.ph-1 {
+  font-size: 17px;
+}
+.ph-2 {
+  font-size: 15.5px;
+}
+.ph-3 {
+  font-size: 14.5px;
+}
+.prose :not(pre) > code,
+.prose p > code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--sunk);
+  font-size: 0.86em;
+}
+.prose strong {
+  font-weight: 660;
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+.pl li {
+  display: grid;
+  grid-template-columns: minmax(14px, auto) minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 2px 0;
+}
+.pl-m {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.pl-1 {
+  margin-left: 22px;
+}
+.pl-2 {
+  margin-left: 44px;
+}
+.pl-3 {
+  margin-left: 66px;
+}
+.prose blockquote {
+  padding: 1px 0 1px 14px;
+  border-left: 2px solid var(--line-2);
+  color: var(--ink-2);
+}
+.prose hr {
+  height: 1px;
+  margin: 16px 0;
+  border: 0;
+  background: var(--line);
+}
+.ptw {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.ptw table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  overflow-wrap: normal;
+}
+.ptw th,
+.ptw td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.ptw th {
+  background: var(--sunk);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ptw tr:last-child td {
+  border-bottom: 0;
+}
+.dt .prose {
+  font-size: 13.5px;
+}
 .m-you {
   align-self: flex-end;
   max-width: min(88%, 620px);
@@ -1762,11 +1879,6 @@ button.st[aria-expanded='true'] .st-t {
 }
 .dt > * + * {
   margin-top: 6px;
-}
-.dt .text {
-  font-size: 13.5px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .code {
   position: relative;

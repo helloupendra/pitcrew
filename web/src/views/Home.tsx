@@ -1,6 +1,7 @@
 import type { ActivityItem, Project, SessionStatus, SessionSummary } from '../../../src/core/types'
 import { ago, clockParts, plural, tilde } from '../format'
 import { useOverview } from '../overview'
+import { plain } from '../prose'
 import { Activity, Changes, Glyph, Loading, NoSessions, PlanProgress, Status, useNow } from '../parts/ui'
 
 /** The pit wall: the counts, what is live, every project, and what just happened across all of them. */
@@ -88,7 +89,7 @@ function LiveRow({ s, project, now }: { s: SessionSummary; project: string; now:
         <span className="lr-m">
           <span className="nm">{s.title}</span>
           <span className="sub">
-            {project} · {s.now}
+            {project} · {plain(s.now)}
           </span>
         </span>
         <span className="lr-p">{s.plan?.length ? <PlanProgress items={s.plan} /> : null}</span>
@@ -138,7 +139,7 @@ function Feed({ items, now }: { items: ActivityItem[]; now: number }) {
             <span className="fm">{a.project}</span>
             <span className="ft">
               {FEED_WORD[a.kind] ? <b>{FEED_WORD[a.kind]}: </b> : null}
-              {a.title}
+              {plain(a.title)}
               {a.failed ? (
                 <>
                   {' · '}
