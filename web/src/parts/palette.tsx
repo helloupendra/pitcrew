@@ -3,6 +3,7 @@ import type { Overview } from '../../../src/core/types'
 import { get } from '../api'
 import { STATUS_WORD, tilde } from '../format'
 import { runAgent } from '../views/CrewPage'
+import { Icon } from './ui'
 
 interface Item {
   key: string
@@ -62,7 +63,8 @@ export function Palette() {
       { key: 'lane', label: 'Pit lane', hint: 'page', run: go('#/lane') },
       { key: 'crew', label: 'Crew', hint: 'page', run: go('#/crew') },
     ]
-    for (const s of data?.live ?? []) {
+    // Live sessions first, then the earlier ones the list shows.
+    for (const s of [...(data?.live ?? []), ...(data?.earlier ?? [])]) {
       const project = data?.projects.find((p) => p.id === s.projectId)?.name ?? ''
       list.push({ key: `s:${s.id}`, label: s.title, hint: `${STATUS_WORD[s.status]} · ${project}`, run: go(`#/s/${s.id}`) })
     }
@@ -108,17 +110,20 @@ export function Palette() {
   return (
     <div className="pal-bg" onMouseDown={() => setOpen(false)}>
       <div className="pal" role="dialog" aria-modal="true" aria-label="Go to or run" onMouseDown={(e) => e.stopPropagation()}>
-        <input
-          ref={input}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value)
-            setIndex(0)
-          }}
-          onKeyDown={onKey}
-          placeholder="Go to a project or session, or run the crew…"
-          aria-label="Search"
-        />
+        <div className="pal-in">
+          <Icon name="search" />
+          <input
+            ref={input}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setIndex(0)
+            }}
+            onKeyDown={onKey}
+            placeholder="Go to a project or session, or run the crew…"
+            aria-label="Search"
+          />
+        </div>
         <ul>
           {shown.map((item, i) => (
             <li key={item.key}>
