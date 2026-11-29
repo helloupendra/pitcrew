@@ -33,7 +33,7 @@ How many agents are working, waiting for you, or done and waiting for your reply
 
 ## A session
 
-The whole run in plain words: your messages, the agent's replies, each file it read, each edit with its diff, each command with its output, and the screenshots it took. What it is doing now, its plan, the files it changed and what it cost so far stay beside the timeline while you scroll. A session file of a gigabyte still opens in a fraction of a second.
+Every session sits in a column on the left, the ones waiting for you first, so what needs you is in sight on every page. Open one and you get the whole run in plain words: your messages, the agent's replies with their Markdown drawn, each file it read, each edit with its diff, each command with its output, and the screenshots it took. What it is doing now, its plan, the files it changed and what it cost so far stay beside the conversation while you scroll. A session file of a gigabyte still opens in a fraction of a second.
 
 ![A session](docs/session.png)
 
@@ -56,8 +56,8 @@ Make your own from the Crew page. More in [docs/crew.md](docs/crew.md).
 ## Also
 
 - **Pit lane**: each live agent in its own pit box; moving crew means working, an amber light means it waits for you.
-- **⌘K**: go to any project or session, or run the crew, from the keyboard.
-- **Alerts**: a desktop notification when an agent starts waiting for you.
+- **⌘K**: go to any project or session, or run the crew, from the keyboard. `j` and `k` move through the sessions; `a` and `d` answer the question on screen.
+- **Alerts**: a desktop notification when an agent starts waiting for you. The tab's title and icon show it too.
 - Works on a phone screen, in light and dark.
 
 ## Private by design
