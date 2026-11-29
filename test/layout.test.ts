@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { SessionStatus, SessionSummary } from '../src/core/types.js'
 import { agoShort } from '../web/src/format.js'
-import { conversationScroller, groupSessions, nearEnd, sessionOrder, stepSelection } from '../web/src/layout.js'
+import { conversationScroller, groupSessions, keepSelection, nearEnd, sessionOrder, stepSelection } from '../web/src/layout.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -51,6 +51,14 @@ describe('the session list', () => {
     expect(stepSelection(['a', 'b'], undefined, -1)).toBe('a')
     expect(stepSelection(['a', 'b'], 'gone', 1)).toBe('a')
     expect(stepSelection([], undefined, 1)).toBeUndefined()
+  })
+
+  it('keeps the session you are reading when another one becomes more urgent', () => {
+    expect(keepSelection(undefined, ['a', 'b'])).toBe('a')
+    expect(keepSelection('b', ['c', 'a', 'b'])).toBe('b')
+    // It is only replaced when it is no longer in the list.
+    expect(keepSelection('gone', ['c', 'a'])).toBe('c')
+    expect(keepSelection('b', [])).toBeUndefined()
   })
 
   it('says how old a session is in a few characters', () => {

@@ -37,6 +37,15 @@ export function sessionOrder(groups: SessionGroup[]): string[] {
 }
 
 /**
+ * The session shown when the address names none (a wide screen always shows one): the one already
+ * shown while it is still listed, else the most urgent. So a session that starts waiting somewhere
+ * else does not take the pane away from the one you are reading, or from the message you are typing.
+ */
+export function keepSelection(shown: string | undefined, order: string[]): string | undefined {
+  return shown !== undefined && order.includes(shown) ? shown : order[0]
+}
+
+/**
  * The session j (+1) or k (−1) moves to. It stops at both ends, and with nothing selected (or a
  * session that is not in the list) it starts at the top. Undefined means: stay where you are.
  */

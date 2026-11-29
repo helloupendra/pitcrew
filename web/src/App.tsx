@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AuthError, connect } from './api'
-import { groupSessions, ONE_PANE, sessionOrder } from './layout'
+import { groupSessions, keepSelection, ONE_PANE, sessionOrder } from './layout'
 import { useOverview } from './overview'
 import { useWaitingAlerts, type AlertState } from './parts/alerts'
 import { Palette } from './parts/palette'
@@ -77,6 +77,8 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(savedTheme)
   const alerts = useWaitingAlerts()
   const onePane = useOnePane()
+  /** The session picked for you when the address names none; kept until you go somewhere. */
+  const picked = useRef<string>()
 
   const onError = useCallback((e: unknown) => {
     if (e instanceof AuthError) setAuthFailed(true)
@@ -89,6 +91,7 @@ export function App() {
 
   useEffect(() => {
     const onHash = () => {
+      picked.current = undefined
       setRoute(readRoute())
       setProblem(undefined)
     }
@@ -139,8 +142,12 @@ export function App() {
   }
 
   const onSessions = route.page === 'sessions'
-  // A wide screen always shows a session: the one in the address, else the most urgent.
-  const selected = onSessions ? (route.id ?? (onePane ? undefined : order[0])) : undefined
+  // A wide screen always shows a session: the one in the address, else the most urgent when you arrived.
+  let selected: string | undefined
+  if (onSessions) {
+    if (route.id) selected = route.id
+    else if (!onePane) selected = picked.current = keepSelection(picked.current, order)
+  }
   const mode = selected ? 'is-sess' : onSessions && onePane && order.length ? 'is-list' : 'is-page'
 
   let body
