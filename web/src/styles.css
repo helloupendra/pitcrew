@@ -882,6 +882,9 @@ input[type='checkbox'] {
 }
 .head code,
 .message code {
+  /* a command that wraps keeps a whole box on each line */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   padding: 1px 5px;
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -1689,8 +1692,9 @@ input[type='checkbox'] {
 .ph-3 {
   font-size: 14.5px;
 }
-.prose :not(pre) > code,
-.prose p > code {
+.prose :not(pre) > code {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   padding: 1px 5px;
   border: 1px solid var(--line);
   border-radius: 5px;
