@@ -1,80 +1,65 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { ActivityItem, Overview, Project, SessionStatus, SessionSummary } from '../../../src/core/types'
-import { get, serialLoader, useChanges } from '../api'
-import { ago, plural, tilde } from '../format'
-import { Activity, Changes, Glyph, Message, PlanProgress, Status, useNow } from '../parts/ui'
+import type { ActivityItem, Project, SessionStatus, SessionSummary } from '../../../src/core/types'
+import { ago, clockParts, plural, tilde } from '../format'
+import { useOverview } from '../overview'
+import { Activity, Changes, Glyph, Loading, NoSessions, PlanProgress, Status, useNow } from '../parts/ui'
 
-/** Statuses depend on time passing, so the page asks again now and then even with no file changes. */
-const REFRESH_MS = 10_000
-
+/** The pit wall: the counts, what is live, every project, and what just happened across all of them. */
 export function Home({ onError }: { onError: (e: unknown) => void }) {
-  const [data, setData] = useState<Overview>()
+  const data = useOverview(onError)
   const now = useNow()
 
-  const load = useMemo(() => serialLoader(() => get<Overview>('/api/overview').then(setData, onError)), [onError])
-  useEffect(() => {
-    load()
-    const t = setInterval(load, REFRESH_MS)
-    return () => clearInterval(t)
-  }, [load])
-  useChanges(useCallback(() => load(), [load]))
+  if (!data) return <Loading text="Looking for sessions…" />
 
-  if (!data) return <p className="muted pad">Looking for sessions…</p>
-
-  if (!data.projects.length) {
-    return (
-      <Message title="No sessions yet">
-        <p>
-          Nothing found in <code>{tilde(data.root)}</code>. Start Claude Code in any project and its session shows up here
-          by itself.
-        </p>
-        <p className="muted">
-          Want to look around first? Run <code>npx pitcrew-cli --demo</code>.
-        </p>
-      </Message>
-    )
-  }
+  if (!data.projects.length) return <NoSessions root={data.root} />
 
   const names = new Map(data.projects.map((p) => [p.id, p.name]))
   const { counts } = data
   return (
     <div className="page home">
-      <header className="head">
-        <h1>Pit wall</h1>
-        <p>Every Claude Code session on this machine, by project. Live ones first.</p>
-      </header>
-      <dl className="counts">
-        <Count label="Waiting for you" value={counts.waiting} status="waiting" mark="w" />
-        <Count label="Working" value={counts.working} status="working" />
-        <Count label="Your turn" value={counts.yourTurn} status="your-turn" />
-        <Count label="Projects this week" value={counts.activeProjects} />
-      </dl>
+      <div className="page-in">
+        <header className="head">
+          <h1>Pit wall</h1>
+          <p>Every Claude Code session on this machine, by project. Live ones first.</p>
+        </header>
+        <dl className="counts">
+          <Count label="Waiting for you" value={counts.waiting} status="waiting" mark="w" />
+          <Count label="Working" value={counts.working} status="working" />
+          <Count label="Your turn" value={counts.yourTurn} status="your-turn" />
+          <Count label="Projects this week" value={counts.activeProjects} />
+        </dl>
 
-      <div className="wall">
-        <div>
-          <h2 className="section">Live now</h2>
-          {data.live.length ? (
+        <div className="wall">
+          <div>
+            <h2 className="section">
+              Live now
+              {data.live.length ? <span>{data.live.length}</span> : null}
+            </h2>
+            {data.live.length ? (
+              <ul className="rows">
+                {data.live.map((s) => (
+                  <LiveRow key={s.id} s={s} project={names.get(s.projectId) ?? ''} now={now} />
+                ))}
+              </ul>
+            ) : (
+              <p className="empty">No agent is working right now. Sessions show up here the moment they start.</p>
+            )}
+
+            <h2 className="section">
+              Projects
+              <span>{data.projects.length}</span>
+            </h2>
             <ul className="rows">
-              {data.live.map((s) => (
-                <LiveRow key={s.id} s={s} project={names.get(s.projectId) ?? ''} now={now} />
+              {data.projects.map((p) => (
+                <ProjectRow key={p.id} p={p} now={now} />
               ))}
             </ul>
-          ) : (
-            <p className="empty">No agent is working right now. Sessions show up here the moment they start.</p>
-          )}
+          </div>
 
-          <h2 className="section">Projects</h2>
-          <ul className="rows">
-            {data.projects.map((p) => (
-              <ProjectRow key={p.id} p={p} now={now} />
-            ))}
-          </ul>
+          <section>
+            <h2 className="section">Activity, all projects</h2>
+            <Feed items={data.recent} now={now} />
+          </section>
         </div>
-
-        <section>
-          <h2 className="section">Activity, all projects</h2>
-          <Feed items={data.recent} now={now} />
-        </section>
       </div>
     </div>
   )
@@ -95,7 +80,7 @@ function Count({ label, value, status, mark }: { label: string; value: number; s
 function LiveRow({ s, project, now }: { s: SessionSummary; project: string; now: number }) {
   return (
     <li>
-      <a className="lr" href={`#/s/${s.id}`}>
+      <a className={`lr lr-${s.status}`} href={`#/s/${s.id}`}>
         <span className="lr-st">
           <Status status={s.status} />
           <span className="lr-w">{ago(s.lastAt, now)}</span>
@@ -146,10 +131,11 @@ function Feed({ items, now }: { items: ActivityItem[]; now: number }) {
     <ol className="feed">
       {items.map((a, i) => (
         <li key={`${a.sessionId}:${a.at}:${i}`}>
-          <a href={`#/s/${a.sessionId}`}>
-            <span className="fm">
-              {a.project} · {ago(a.at, now)}
-            </span>
+          <a href={`#/s/${a.sessionId}`} title={`${a.session} · ${ago(a.at, now)}`}>
+            <time className="fw" dateTime={a.at}>
+              {clockParts(a.at).date || clockParts(a.at).hm}
+            </time>
+            <span className="fm">{a.project}</span>
             <span className="ft">
               {FEED_WORD[a.kind] ? <b>{FEED_WORD[a.kind]}: </b> : null}
               {a.title}

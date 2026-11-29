@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import type { Overview } from '../../../src/core/types'
 import { get, post } from '../api'
 import { tilde } from '../format'
+import { useOverview } from '../overview'
+import { Icon, Loading } from '../parts/ui'
 
 interface CrewAgent {
   id: string
@@ -32,50 +34,58 @@ export async function runAgent(agent: string, projectId: string, task?: string):
 
 export function CrewPage({ onError }: { onError: (e: unknown) => void }) {
   const [data, setData] = useState<CrewData>()
-  const [projects, setProjects] = useState<Overview['projects']>([])
+  const projects = useOverview(onError)?.projects ?? NO_PROJECTS
 
   const load = () => {
     get<CrewData>('/api/crew').then(setData, onError)
-    get<Overview>('/api/overview').then((o) => setProjects(o.projects), onError)
   }
   useEffect(load, [onError])
 
-  if (!data) return <p className="muted pad">Loading…</p>
+  if (!data) return <Loading />
   return (
     <div className="page">
-      <header className="head">
-        <h1>The crew</h1>
-        <p>
-          Specialist agents for any project. Run one from here, or add them to Claude Code with{' '}
-          <code>npx pitcrew-cli crew install</code> and use <code>/qa</code>, <code>/review</code>, <code>/security</code>,{' '}
-          <code>/tests</code>, <code>/docs</code> and <code>/deps</code> in your terminal.
-        </p>
-      </header>
+      <div className="page-in">
+        <header className="head">
+          <h1>The crew</h1>
+          <p>
+            Specialist agents for any project. Run one from here, or add them to Claude Code with{' '}
+            <code>npx pitcrew-cli crew install</code> and use <code>/qa</code>, <code>/review</code>, <code>/security</code>,{' '}
+            <code>/tests</code>, <code>/docs</code> and <code>/deps</code> in your terminal.
+          </p>
+        </header>
 
-      {!data.talk && <p className="hint">Running an agent from this page needs Talk, which is off in the demo and with --read-only.</p>}
-      <ul className="crew">
-        {data.crew.map((a) => (
-          <AgentCard key={a.id} id={a.id} title={a.title} text={a.short} command={a.command} tools={a.tools} placeholder={a.task} projects={projects} talk={data.talk} />
-        ))}
-      </ul>
-
-      <section>
-        <h2 className="section">Your own agents</h2>
-        {data.own.length ? (
-          <ul className="crew">
-            {data.own.map((a) => (
-              <AgentCard key={a.id} id={a.id} title={a.id} text={a.description} placeholder="What should it do?" projects={projects} talk={data.talk} />
-            ))}
-          </ul>
-        ) : (
-          <p className="empty">None yet in ~/.claude/agents. Make one below, or install the crew.</p>
+        {!data.talk && (
+          <p className="notice">
+            <Icon name="watch" />
+            <span>Running an agent from this page needs Talk, which is off in the demo and with --read-only.</span>
+          </p>
         )}
-      </section>
+        <ul className="crew">
+          {data.crew.map((a) => (
+            <AgentCard key={a.id} id={a.id} title={a.title} text={a.short} command={a.command} tools={a.tools} placeholder={a.task} projects={projects} talk={data.talk} />
+          ))}
+        </ul>
 
-      {data.talk && <MakeAgent onMade={load} />}
+        <section>
+          <h2 className="section">Your own agents</h2>
+          {data.own.length ? (
+            <ul className="crew">
+              {data.own.map((a) => (
+                <AgentCard key={a.id} id={a.id} title={a.id} text={a.description} placeholder="What should it do?" projects={projects} talk={data.talk} />
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">None yet in ~/.claude/agents. Make one below, or install the crew.</p>
+          )}
+        </section>
+
+        {data.talk && <MakeAgent onMade={load} />}
+      </div>
     </div>
   )
 }
+
+const NO_PROJECTS: Overview['projects'] = []
 
 interface CardProps {
   id: string
@@ -113,22 +123,31 @@ function AgentCard({ id, title, text, command, tools, placeholder, projects, tal
         {command ? <code>/{command}</code> : null}
       </span>
       <span className="ag-p">{text}</span>
-      {tools?.length ? <span className="tools">Tools: {tools.join(', ')}</span> : null}
+      {tools?.length ? (
+        <span className="tools">
+          <span className="sr">Tools: </span>
+          {tools.map((t) => (
+            <span key={t} className="tag">
+              {t}
+            </span>
+          ))}
+        </span>
+      ) : null}
       {talk && projects.length > 0 && (
-          <div className="ag-run">
-            <select value={chosen} onChange={(e) => setProjectId(e.target.value)} aria-label={`Project for ${title}`}>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({tilde(p.path)})
-                </option>
-              ))}
-            </select>
-            <input value={task} onChange={(e) => setTask(e.target.value)} placeholder={placeholder} aria-label={`Task for ${title}`} />
-            <button type="button" className="btn btn-primary btn-sm" disabled={busy || !chosen} onClick={() => void run()}>
-              {busy ? 'Starting…' : 'Run'}
-            </button>
-          </div>
-        )}
+        <div className="ag-run">
+          <select value={chosen} onChange={(e) => setProjectId(e.target.value)} aria-label={`Project for ${title}`}>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({tilde(p.path)})
+              </option>
+            ))}
+          </select>
+          <input value={task} onChange={(e) => setTask(e.target.value)} placeholder={placeholder} aria-label={`Task for ${title}`} />
+          <button type="button" className="btn btn-sm" disabled={busy || !chosen} onClick={() => void run()}>
+            {busy ? 'Starting…' : 'Run'}
+          </button>
+        </div>
+      )}
       {error && <span className="minus small">{error}</span>}
     </li>
   )
