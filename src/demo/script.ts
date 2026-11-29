@@ -132,7 +132,7 @@ export const live: DemoSession = {
         ' Tests  1 failed | 13 passed (14)',
       ].join('\n'),
     },
-    { say: 'One test fails: the test runs outside a browser, where there is no localStorage. I will read it only when it exists.' },
+    { say: 'One test fails: the test runs outside a browser, where there is no `localStorage`. I will read it only when it exists.' },
     {
       tool: 'Edit',
       input: {
@@ -241,7 +241,7 @@ export const finished: DemoSession[] = [
         result: 'The file has been updated.',
       },
       { tool: 'Bash', input: { command: 'npm test', description: 'Run the tests' }, result: ' Tests  38 passed (38)' },
-      { say: 'Rate limiting is in: 60 requests a minute per API key, then 429 with a Retry-After header. Should the admin routes get a different limit?', final: true },
+      { say: 'Rate limiting is in: **60 requests a minute** per API key, then `429` with a `Retry-After` header. Should the admin routes get a different limit?', final: true },
     ],
   },
   {
@@ -263,7 +263,7 @@ export const finished: DemoSession[] = [
         result: `File created successfully at: ${docs}/docs/getting-started.md`,
       },
       { tool: 'Bash', input: { command: 'npm run build', description: 'Build the docs site' }, result: 'Built 4 pages in 1.2s' },
-      { say: 'The guide is at docs/getting-started.md and the site builds.', final: true },
+      { say: 'The guide is at `docs/getting-started.md` and the site builds.', final: true },
     ],
   },
   {
